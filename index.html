@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0E0B04">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Alho Big">
+<title>🧄 Controle de Alho — Big</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;0,9..144,900;1,9..144,300&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{font-family:'DM Sans',sans-serif;background:#0E0B04;color:#F0EAD6;min-height:100dvh;overscroll-behavior:none}
+
+:root{
+  --gold:#D4A017;--gold-light:#F5C842;--gold-dim:rgba(212,160,23,0.12);--gold-mid:rgba(212,160,23,0.28);
+  --cream:#F0EAD6;--cream-dim:rgba(240,234,214,0.05);--cream-mid:rgba(240,234,214,0.1);
+  --green:#4CAF7D;--green-dim:rgba(76,175,125,0.12);
+  --red:#E05C5C;--red-dim:rgba(224,92,92,0.12);
+  --amber:#D4831A;--amber-dim:rgba(212,131,26,0.12);
+  --blue:#5B9BD5;--blue-dim:rgba(91,155,213,0.12);
+  --surface:#181208;--surface2:#1E1609;--surface3:#231B0B;
+  --border:rgba(212,160,23,0.14);--border2:rgba(240,234,214,0.09);
+  --muted:rgba(240,234,214,0.38);
+  --r:11px;--r-lg:17px;--r-xl:22px;
+}
+
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");opacity:.7}
+body::after{content:'';position:fixed;top:-15%;left:50%;transform:translateX(-50%);width:700px;height:350px;
+  background:radial-gradient(ellipse,rgba(212,160,23,0.07) 0%,transparent 70%);pointer-events:none;z-index:0}
+
+#app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding-bottom:100px}
+
+/* HEADER */
+.header{padding:env(safe-area-inset-top,0) 15px 0;background:linear-gradient(180deg,#0E0B04 65%,transparent);position:sticky;top:0;z-index:50}
+.header-top{display:flex;align-items:center;justify-content:space-between;padding:13px 0 10px;border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:9px}
+.brand-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#3A2800,#5A3F00);border:1px solid var(--gold-mid);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 16px rgba(212,160,23,0.18)}
+.brand-title{font-family:'Fraunces',serif;font-size:17px;font-weight:800;color:var(--gold-light);letter-spacing:-0.02em;line-height:1.1}
+.brand-sub{font-size:10px;color:var(--muted);margin-top:1px}
+.hbtn-row{display:flex;gap:5px}
+.hbtn{height:32px;padding:0 10px;border-radius:8px;display:flex;align-items:center;gap:4px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;cursor:pointer;border:1px solid;transition:all .15s;white-space:nowrap}
+.hbtn:active{transform:scale(0.93)}
+.hbtn.wa{border-color:rgba(37,211,102,.4);background:rgba(37,211,102,.08);color:#25D366}
+.hbtn.edit{border-color:var(--border2);background:var(--cream-dim);color:var(--cream)}
+.hbtn svg{width:13px;height:13px;flex-shrink:0}
+
+/* STORE BAR */
+.store-bar{padding:10px 0 0;display:flex;align-items:center;gap:8px}
+.store-bar-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;white-space:nowrap}
+.store-select{flex:1;height:36px;padding:0 28px 0 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);color:var(--cream);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23D4A017' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;outline:none;cursor:pointer}
+.store-select option{background:#181208}
+.store-select:focus{border-color:var(--gold)}
+.enc-badge{display:flex;align-items:center;gap:4px;background:var(--gold-dim);border:1px solid var(--border);border-radius:8px;padding:4px 9px;flex-shrink:0}
+.enc-badge span{font-size:11px;font-weight:600;color:var(--gold)}
+.date-chip{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);padding:4px 8px;border-radius:8px;border:1px solid var(--border2);background:var(--cream-dim);flex-shrink:0}
+
+/* SUMMARY ROW */
+.summary-row{display:flex;gap:6px;padding:10px 15px 0}
+.sum-card{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;text-align:center}
+.sum-val{font-family:'Fraunces',serif;font-size:18px;font-weight:800;line-height:1;color:var(--cream)}
+.sum-val.green{color:var(--green)}
+.sum-val.amber{color:var(--amber)}
+.sum-val.red{color:var(--red)}
+.sum-val.gold{color:var(--gold-light)}
+.sum-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-top:3px}
+
+/* SECTION */
+.section-label{font-family:'Fraunces',serif;font-size:12px;font-weight:600;font-style:italic;color:var(--gold);padding:16px 15px 8px;display:flex;align-items:center;gap:7px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* PRODUCT CARDS */
+.products{padding:0 13px;display:flex;flex-direction:column;gap:7px}
+.prod-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;position:relative;transition:border-color .2s}
+.prod-card.active{border-color:rgba(212,160,23,.25)}
+.prod-card.inactive{opacity:.42}
+.prod-card:active{transform:scale(0.985)}
+.prod-accent{height:2.5px}
+.prod-accent.ok{background:linear-gradient(90deg,var(--green),transparent)}
+.prod-accent.warn{background:linear-gradient(90deg,var(--amber),transparent)}
+.prod-accent.expired{background:linear-gradient(90deg,var(--red),transparent)}
+.prod-accent.inactive-st{background:linear-gradient(90deg,rgba(240,234,214,.12),transparent)}
+
+.prod-body{padding:10px 13px}
+.prod-name{font-size:13px;font-weight:600;color:var(--cream);display:flex;align-items:center;gap:6px;margin-bottom:9px;line-height:1.2;flex-wrap:wrap}
+.prod-icon{font-size:15px;flex-shrink:0}
+.inactive-tag{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;padding:2px 7px;border-radius:20px;background:rgba(240,234,214,.06);color:var(--muted);flex-shrink:0}
+
+.prod-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.prod-field{background:rgba(255,255,255,.03);border:1px solid var(--border2);border-radius:8px;padding:7px 9px}
+.prod-field.pedido-field{border-color:rgba(212,160,23,.22);background:rgba(212,160,23,.04)}
+.pf-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+.pf-val{font-size:13px;font-weight:600;color:var(--cream);font-family:'DM Mono',monospace;line-height:1}
+.pf-val.ok{color:var(--green)}
+.pf-val.warn{color:var(--amber)}
+.pf-val.expired{color:var(--red)}
+.pf-val.muted{color:var(--muted);font-size:11px}
+.pf-val.pedido-has{color:var(--gold-light);font-size:15px}
+.pf-sub{font-size:9px;color:var(--muted);margin-top:2px}
+.pf-sub.ok{color:var(--green)}
+.pf-sub.warn{color:var(--amber)}
+.pf-sub.expired{color:var(--red)}
+.pf-sub.gold{color:var(--gold)}
+
+/* TROCAS */
+.trocas{padding:0 13px;display:flex;flex-direction:column;gap:6px}
+.troca-card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:10px 13px;display:flex;align-items:center;gap:9px;cursor:pointer}
+.troca-card:active{transform:scale(0.98)}
+.troca-num{width:26px;height:26px;border-radius:7px;flex-shrink:0;background:var(--gold-dim);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--gold);font-family:'Fraunces',serif}
+.troca-prod{flex:1;font-size:13px;color:var(--cream);font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.troca-prod.empty{color:var(--muted);font-style:italic;font-weight:300}
+.troca-qty{font-family:'DM Mono',monospace;font-size:13px;font-weight:600;color:var(--amber);min-width:28px;text-align:center;flex-shrink:0}
+.troca-motivo{font-size:10px;color:var(--muted);max-width:80px;text-align:right;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn-add-troca{width:100%;height:42px;border-radius:var(--r);border:1px dashed var(--border2);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .2s}
+.btn-add-troca:hover{border-color:var(--gold-mid);color:var(--gold)}
+.btn-add-troca:active{transform:scale(0.98)}
+
+/* OBS */
+.obs-box{margin:0 13px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:11px 13px}
+.obs-label{font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:7px}
+.obs-text{font-size:12px;color:var(--cream);line-height:1.6;min-height:28px}
+.obs-text.empty{color:var(--muted);font-style:italic;font-weight:300}
+
+/* OVERLAY / SHEET */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.68);z-index:60;align-items:flex-end;justify-content:center;backdrop-filter:blur(5px)}
+.overlay.open{display:flex}
+.sheet{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-xl) var(--r-xl) 0 0;width:100%;max-width:480px;padding:0 0 env(safe-area-inset-bottom,18px);max-height:93dvh;overflow-y:auto;animation:su .26s cubic-bezier(.34,1.1,.64,1)}
+@keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-handle{width:34px;height:4px;background:var(--border2);border-radius:4px;margin:13px auto 2px}
+.sheet-title{font-family:'Fraunces',serif;font-size:17px;font-weight:800;text-align:center;padding:5px 16px 13px;color:var(--gold-light);border-bottom:1px solid var(--border)}
+.sheet-body{padding:16px}
+.form-group{margin-bottom:12px}
+.form-label{display:block;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.form-input,.form-select,.form-textarea{width:100%;padding:11px 13px;border-radius:var(--r);border:1px solid var(--border2);background:rgba(255,255,255,.04);font-family:'DM Sans',sans-serif;font-size:14px;color:var(--cream);outline:none;transition:border-color .2s;appearance:none;-webkit-appearance:none}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--gold)}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--muted)}
+.form-select option{background:#181208;color:var(--cream)}
+.form-textarea{resize:none;height:68px;line-height:1.5}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.btn-confirm{width:100%;height:48px;border-radius:var(--r);border:none;background:linear-gradient(135deg,var(--gold),#8B6000);color:#0E0B04;font-family:'Fraunces',serif;font-size:15px;font-weight:800;cursor:pointer;margin-top:4px;box-shadow:0 4px 18px rgba(212,160,23,.28);transition:all .15s}
+.btn-confirm:active{transform:scale(0.97)}
+.btn-cancel{width:100%;height:42px;border-radius:var(--r);border:1px solid var(--border2);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;margin-top:7px}
+.btn-cancel:active{background:var(--cream-dim)}
+.btn-danger{width:100%;height:42px;border-radius:var(--r);border:1px solid rgba(224,92,92,.35);background:rgba(224,92,92,.07);color:var(--red);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;margin-top:7px}
+.btn-danger:active{background:rgba(224,92,92,.14)}
+
+/* WA */
+.wa-preview{background:#0A1A0C;border:1px solid rgba(37,211,102,.2);border-radius:var(--r);padding:12px;font-family:'DM Mono',monospace;font-size:10.5px;color:#C5F5C5;white-space:pre-wrap;max-height:36dvh;overflow-y:auto;line-height:1.8;word-break:break-word;margin-bottom:11px}
+.btn-wa-share{width:100%;height:48px;border-radius:var(--r);border:none;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 4px 18px rgba(37,211,102,.2);transition:all .15s}
+.btn-wa-share:active{transform:scale(0.97)}
+
+/* FAB */
+.fab{position:fixed;bottom:calc(env(safe-area-inset-bottom,0)+18px);right:15px;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#8B6000);color:#0E0B04;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(212,160,23,.38);z-index:40;transition:all .15s;font-size:20px}
+.fab:active{transform:scale(0.9)}
+
+/* misc */
+.empty-trocas{padding:8px 0;text-align:center;font-size:12px;color:var(--muted);font-style:italic}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* SKU list in WA modal for store picker */
+.wa-scope-row{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}
+.wa-scope-btn{flex:1;min-width:80px;height:36px;border-radius:8px;border:1px solid var(--border2);background:rgba(255,255,255,.04);color:var(--muted);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s}
+.wa-scope-btn.active{border-color:var(--gold);background:var(--gold-dim);color:var(--gold)}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">🧄</div>
+        <div>
+          <div class="brand-title">Controle de Alho</div>
+          <div class="brand-sub">Salgadinho Keleck · 15 Lojas</div>
+        </div>
+      </div>
+      <div class="hbtn-row">
+        <button class="hbtn edit" onclick="openObsModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4z"/></svg>
+          Info
+        </button>
+        <button class="hbtn wa" onclick="openWaModal()">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.555 4.116 1.528 5.845L.057 23.617a.5.5 0 00.598.657l5.966-1.525A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.885 0-3.652-.519-5.165-1.423l-.371-.22-3.843.983.999-3.76-.242-.387A9.944 9.944 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+          WhatsApp
+        </button>
+      </div>
+    </div>
+
+    <!-- Store selector row -->
+    <div class="store-bar">
+      <span class="store-bar-label">Loja</span>
+      <select class="store-select" id="store-select" onchange="switchStore()"></select>
+      <div class="enc-badge"><span id="enc-chip">—</span></div>
+      <div class="date-chip" id="date-chip"></div>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-row" id="summary-row"></div>
+
+  <!-- Products -->
+  <div class="section-label">🧄 Produtos</div>
+  <div class="products" id="products-list"></div>
+
+  <!-- Trocas -->
+  <div class="section-label">🔄 Troca de Itens</div>
+  <div class="trocas" id="trocas-list"></div>
+  <div style="padding:6px 13px 0">
+    <button class="btn-add-troca" onclick="openAddTroca()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Adicionar troca
+    </button>
+  </div>
+
+  <!-- Obs -->
+  <div class="section-label">📝 Observações</div>
+  <div class="obs-box">
+    <div class="obs-label">Anotações</div>
+    <div class="obs-text" id="obs-display"></div>
+  </div>
+  <div style="height:12px"></div>
+
+</div>
+
+<!-- FAB -->
+<button class="fab" onclick="openEditProdModal(null)" title="Editar produto">🧄</button>
+
+<!-- ── Modal: Editar produto ── -->
+<div class="overlay" id="modal-prod" onclick="closeBg(event,'modal-prod')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">✏️ Editar Produto</div>
+    <div class="sheet-body">
+      <div class="form-group">
+        <label class="form-label">Produto</label>
+        <select class="form-select" id="fp-id" onchange="onProdSelectChange()"></select>
+      </div>
+      <div class="form-group" id="fp-date-wrap">
+        <label class="form-label">Validade</label>
+        <input type="date" class="form-input" id="fp-date">
+      </div>
+      <div class="form-row" id="fp-stock-wrap">
+        <div class="form-group">
+          <label class="form-label">Estoque loja</label>
+          <input type="number" class="form-input" id="fp-estoque" min="0" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pedido</label>
+          <input type="number" class="form-input" id="fp-pedido" min="0" placeholder="0">
+        </div>
+      </div>
+      <div class="form-group" id="fp-inativo-wrap" style="display:flex;align-items:center;gap:10px;padding:4px 0">
+        <input type="checkbox" id="fp-inativo" style="width:18px;height:18px;accent-color:var(--gold);cursor:pointer">
+        <label for="fp-inativo" style="font-size:13px;color:var(--cream);cursor:pointer">Loja não trabalha este produto</label>
+      </div>
+      <button class="btn-confirm" onclick="saveProduct()">Salvar produto</button>
+      <button class="btn-cancel" onclick="closeModal('modal-prod')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal: Troca ── -->
+<div class="overlay" id="modal-troca" onclick="closeBg(event,'modal-troca')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">🔄 Troca de Item</div>
+    <div class="sheet-body">
+      <div class="form-group">
+        <label class="form-label">Produto</label>
+        <input type="text" class="form-input" id="ft-produto" placeholder="Nome do produto">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Quantidade</label>
+          <input type="number" class="form-input" id="ft-qty" min="1" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Motivo</label>
+          <input type="text" class="form-input" id="ft-motivo" placeholder="Vencido, avaria...">
+        </div>
+      </div>
+      <button class="btn-confirm" onclick="saveTroca()">Salvar troca</button>
+      <button id="btn-del-troca" class="btn-danger" style="display:none" onclick="deleteTroca()">Remover esta troca</button>
+      <button class="btn-cancel" onclick="closeModal('modal-troca')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal: Obs / Encarregada ── -->
+<div class="overlay" id="modal-obs" onclick="closeBg(event,'modal-obs')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">📝 Info da Visita</div>
+    <div class="sheet-body">
+      <div class="form-group">
+        <label class="form-label">Encarregada</label>
+        <input type="text" class="form-input" id="f-enc" placeholder="Nome da encarregada">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Observações</label>
+        <textarea class="form-textarea" id="f-obs" placeholder="Anotações sobre a visita..."></textarea>
+      </div>
+      <button class="btn-confirm" onclick="saveObs()">Salvar</button>
+      <button class="btn-cancel" onclick="closeModal('modal-obs')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal: WhatsApp ── -->
+<div class="overlay" id="modal-wa" onclick="closeBg(event,'modal-wa')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">📤 Enviar para WhatsApp</div>
+    <div class="sheet-body">
+      <div class="form-group">
+        <label class="form-label">Relatório</label>
+        <div class="wa-scope-row">
+          <button class="wa-scope-btn active" id="wa-this" onclick="setWaScope('this')">Esta loja</button>
+          <button class="wa-scope-btn" id="wa-all"  onclick="setWaScope('all')">Todas as lojas</button>
+          <button class="wa-scope-btn" id="wa-pedidos" onclick="setWaScope('pedidos')">Com pedidos</button>
+        </div>
+      </div>
+      <div class="wa-preview" id="wa-preview"></div>
+      <button class="btn-wa-share" onclick="shareWa()">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="17" height="17"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.555 4.116 1.528 5.845L.057 23.617a.5.5 0 00.598.657l5.966-1.525A11.95 11.95 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.885 0-3.652-.519-5.165-1.423l-.371-.22-3.843.983.999-3.76-.242-.387A9.944 9.944 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+        <span id="wa-btn-label">Copiar e compartilhar</span>
+      </button>
+      <button class="btn-cancel" onclick="closeModal('modal-wa')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORE_KEY = 'alho_big_v2';
+
+// ── Stores ──
+const STORES = [
+  {id:'s1',  code:'Big 1',   name:'Alfredo André',       addr:'Nº 905'},
+  {id:'s2',  code:'Loja 02', name:'Adolfo André',         addr:'Nº 100'},
+  {id:'s3',  code:'Loja 03', name:'Av. da Saudade',       addr:'Nº 61'},
+  {id:'s4',  code:'Big 4',   name:'Copacabana',           addr:'Jd. Cerejeiras Nº 1700'},
+  {id:'s5',  code:'Big 5',   name:'Rua Japão',            addr:'Jd. Imperial Nº 37'},
+  {id:'s6',  code:'Big 6',   name:'Av. São João',         addr:'Nº 1500'},
+  {id:'s7',  code:'Big 7',   name:'Tanque',               addr:'Nº 121'},
+  {id:'s8',  code:'Big 8',   name:'Rua Jaci',             addr:'Jardim do Lago Nº 60'},
+  {id:'s9',  code:'Big 9',   name:'Av. Imigrantes',       addr:'Nº 2400'},
+  {id:'s10', code:'Loja 10', name:'Loanda',               addr:'Nº 1860'},
+  {id:'s11', code:'Loja 11', name:'Palavra da Vida',      addr:'Nº 4903'},
+  {id:'s13', code:'Big 13',  name:'Portão',               addr:'Nº 2458'},
+  {id:'s14', code:'Big 14',  name:'Jd. Iguatemi',         addr:'Nº 640'},
+  {id:'s15', code:'Big 15',  name:'Flamboyant',           addr:'Nº 2813'},
+  {id:'s16', code:'Big 16',  name:'Jd. Cerejeiras',       addr:'Nº 399'},
+];
+
+// ── SKUs ──
+const SKUS = [
+  {id:'k1', icon:'🧄',      name:'Alho Descascado 200g'},
+  {id:'k2', icon:'🧄',      name:'Alho Descascado 400g'},
+  {id:'k3', icon:'🧄',      name:'Alho Selecionado 200g'},
+  {id:'k4', icon:'🧄',      name:'Alho Selecionado 500g'},
+  {id:'k5', icon:'🧄🫙',   name:'Alho Triturado Torrado'},
+  {id:'k6', icon:'🧄🫙',   name:'Alho Triturado Tradicional'},
+  {id:'k7', icon:'🧄🧅🫙', name:'Alho Triturado Cebola e Salsa'},
+];
+
+// ── Data structure ──
+// data[storeId] = { encName, obs, products: {skuId: {date,estoque,pedido,inativo}}, trocas:[...] }
+let data = {};
+let currentStoreId = STORES[0].id;
+let editTrocaId = null;
+let waScope = 'this';
+
+function mkDefaultStore(){
+  const products = {};
+  SKUS.forEach(s => { products[s.id] = {date:'', estoque:0, pedido:0, inativo:false}; });
+  return {encName:'', obs:'', products, trocas:[]};
+}
+
+// ── Persistence ──
+function load(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw) data = JSON.parse(raw);
+    else initData();
+  } catch(e){ initData(); }
+  // ensure all stores exist
+  STORES.forEach(s=>{ if(!data[s.id]) data[s.id] = mkDefaultStore(); });
+  // ensure all SKUs exist per store
+  STORES.forEach(s=>{
+    SKUS.forEach(k=>{
+      if(!data[s.id].products[k.id]) data[s.id].products[k.id]={date:'',estoque:0,pedido:0,inativo:false};
+    });
+  });
+}
+function initData(){ STORES.forEach(s=>{ data[s.id]=mkDefaultStore(); }); }
+function save(){ try{ localStorage.setItem(STORE_KEY,JSON.stringify(data)); }catch(e){} }
+
+function curStore(){ return data[currentStoreId]; }
+
+// ── Date helpers ──
+function isoDate(d){ return d.toISOString().split('T')[0]; }
+function fmtDate(iso){ if(!iso)return'—'; const[y,m,day]=iso.split('-'); return`${day}/${m}/${y}`; }
+function getValSt(iso,inativo){
+  if(inativo||!iso) return 'inactive';
+  const today=new Date(); today.setHours(0,0,0,0);
+  const exp=new Date(iso+'T00:00:00');
+  const diff=Math.floor((exp-today)/86400000);
+  if(diff<0) return 'expired';
+  if(diff<=30) return 'warn';
+  return 'ok';
+}
+function daysLeft(iso){
+  if(!iso) return null;
+  const today=new Date(); today.setHours(0,0,0,0);
+  return Math.floor((new Date(iso+'T00:00:00')-today)/86400000);
+}
+
+// ── Init selects ──
+function initStoreSelect(){
+  const sel=document.getElementById('store-select');
+  sel.innerHTML=STORES.map(s=>`<option value="${s.id}">${s.code} — ${s.name}</option>`).join('');
+  sel.value=currentStoreId;
+}
+function initSkuSelect(){
+  const sel=document.getElementById('fp-id');
+  sel.innerHTML=SKUS.map(k=>`<option value="${k.id}">${k.icon} ${k.name}</option>`).join('');
+}
+
+// ── Render ──
+function render(){
+  const store=STORES.find(s=>s.id===currentStoreId);
+  const sd=curStore();
+  const now=new Date();
+  const dd=String(now.getDate()).padStart(2,'0');
+  const mm=String(now.getMonth()+1).padStart(2,'0');
+  const yyyy=now.getFullYear();
+
+  document.getElementById('enc-chip').textContent = sd.encName||'Encarregada';
+  document.getElementById('date-chip').textContent = `${dd}/${mm}/${yyyy}`;
+  document.getElementById('store-select').value = currentStoreId;
+
+  renderSummary();
+  renderProducts();
+  renderTrocas();
+  renderObs();
+}
+
+function renderSummary(){
+  const sd=curStore();
+  let ok=0, warn=0, exp=0, pedidos=0;
+  SKUS.forEach(k=>{
+    const p=sd.products[k.id];
+    if(p.inativo) return;
+    const st=getValSt(p.date,p.inativo);
+    if(st==='ok') ok++;
+    else if(st==='warn') warn++;
+    else if(st==='expired') exp++;
+    if(p.pedido>0) pedidos++;
+  });
+  document.getElementById('summary-row').innerHTML=`
+    <div class="sum-card"><div class="sum-val green">${ok}</div><div class="sum-label">OK</div></div>
+    <div class="sum-card"><div class="sum-val amber">${warn}</div><div class="sum-label">Alerta</div></div>
+    <div class="sum-card"><div class="sum-val red">${exp}</div><div class="sum-label">Vencido</div></div>
+    <div class="sum-card"><div class="sum-val gold">${pedidos}</div><div class="sum-label">Pedidos</div></div>
+  `;
+}
+
+function renderProducts(){
+  const sd=curStore();
+  const el=document.getElementById('products-list');
+  el.innerHTML=SKUS.map(k=>{
+    const p=sd.products[k.id];
+    const st=getValSt(p.date,p.inativo);
+    const days=daysLeft(p.date);
+    let subText='', subClass='';
+    if(p.inativo){subText='não trabalha';subClass='muted';}
+    else if(st==='expired'){subText='Vencido!';subClass='expired';}
+    else if(st==='warn'){subText=`${days}d restantes`;subClass='warn';}
+    else if(p.date){subText='OK';subClass='ok';}
+    else {subText='sem data';subClass='muted';}
+
+    const hasPedido=!p.inativo&&p.pedido>0;
+    const accentCls=p.inativo?'inactive-st':st;
+
+    return`
+    <div class="prod-card ${p.inativo?'inactive':'active'}" onclick="openEditProdModal('${k.id}')">
+      <div class="prod-accent ${accentCls}"></div>
+      <div class="prod-body">
+        <div class="prod-name">
+          <span class="prod-icon">${k.icon}</span>
+          ${k.name}
+          ${p.inativo?'<span class="inactive-tag">Não trabalha</span>':''}
+        </div>
+        ${p.inativo?'':`
+        <div class="prod-grid">
+          <div class="prod-field">
+            <div class="pf-label">Validade</div>
+            <div class="pf-val ${st==='inactive'?'muted':st}">${fmtDate(p.date)}</div>
+            <div class="pf-sub ${subClass}">${subText}</div>
+          </div>
+          <div class="prod-field">
+            <div class="pf-label">Estoque</div>
+            <div class="pf-val ${p.estoque===0?'muted':''}">${p.estoque}</div>
+            <div class="pf-sub">unidades</div>
+          </div>
+          <div class="prod-field pedido-field">
+            <div class="pf-label">Pedido</div>
+            <div class="pf-val ${hasPedido?'pedido-has':''}">${p.pedido}</div>
+            <div class="pf-sub ${hasPedido?'gold':''}">${hasPedido?'✓ pedido':'sem pedido'}</div>
+          </div>
+        </div>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderTrocas(){
+  const sd=curStore();
+  const el=document.getElementById('trocas-list');
+  if(!sd.trocas||!sd.trocas.length){
+    el.innerHTML='<div class="empty-trocas">Nenhuma troca registrada</div>'; return;
+  }
+  el.innerHTML=sd.trocas.map((t,i)=>`
+    <div class="troca-card" onclick="openEditTroca(${t.id})">
+      <div class="troca-num">${i+1}</div>
+      <div class="troca-prod ${t.produto?'':'empty'}">${t.produto||'Produto não informado'}</div>
+      <div class="troca-qty ${t.qty?'':'muted'}">${t.qty||'—'}</div>
+      <div class="troca-motivo">${t.motivo||''}</div>
+    </div>`).join('');
+}
+
+function renderObs(){
+  const sd=curStore();
+  const el=document.getElementById('obs-display');
+  el.textContent=sd.obs||'Sem observações.';
+  el.classList.toggle('empty',!sd.obs);
+}
+
+// ── Store switch ──
+function switchStore(){
+  currentStoreId=document.getElementById('store-select').value;
+  render();
+}
+
+// ── Product modal ──
+function openEditProdModal(skuId){
+  initSkuSelect();
+  if(skuId){
+    document.getElementById('fp-id').value=skuId;
+  } else {
+    document.getElementById('fp-id').value=SKUS[0].id;
+  }
+  fillProdForm();
+  document.getElementById('modal-prod').classList.add('open');
+}
+function onProdSelectChange(){ fillProdForm(); }
+function fillProdForm(){
+  const skuId=document.getElementById('fp-id').value;
+  const sd=curStore();
+  const p=sd.products[skuId];
+  if(!p) return;
+  document.getElementById('fp-date').value=p.date||'';
+  document.getElementById('fp-estoque').value=p.inativo?'':p.estoque;
+  document.getElementById('fp-pedido').value=p.inativo?'':p.pedido;
+  document.getElementById('fp-inativo').checked=!!p.inativo;
+  toggleProdFields(!p.inativo);
+}
+function toggleProdFields(show){
+  document.getElementById('fp-date-wrap').style.display=show?'block':'none';
+  document.getElementById('fp-stock-wrap').style.display=show?'grid':'none';
+}
+document.getElementById('fp-inativo').addEventListener('change',function(){
+  toggleProdFields(!this.checked);
+});
+document.getElementById('fp-id').addEventListener('change', onProdSelectChange);
+
+function saveProduct(){
+  const skuId=document.getElementById('fp-id').value;
+  const sd=curStore();
+  const p=sd.products[skuId];
+  const inativo=document.getElementById('fp-inativo').checked;
+  p.inativo=inativo;
+  if(!inativo){
+    p.date=document.getElementById('fp-date').value;
+    p.estoque=parseInt(document.getElementById('fp-estoque').value)||0;
+    p.pedido=parseInt(document.getElementById('fp-pedido').value)||0;
+  }
+  save(); render(); closeModal('modal-prod');
+}
+
+// ── Trocas ──
+function openAddTroca(){
+  editTrocaId=null;
+  document.getElementById('ft-produto').value='';
+  document.getElementById('ft-qty').value='';
+  document.getElementById('ft-motivo').value='';
+  document.getElementById('btn-del-troca').style.display='none';
+  document.getElementById('modal-troca').classList.add('open');
+}
+function openEditTroca(id){
+  const t=curStore().trocas.find(x=>x.id===id); if(!t) return;
+  editTrocaId=id;
+  document.getElementById('ft-produto').value=t.produto||'';
+  document.getElementById('ft-qty').value=t.qty||'';
+  document.getElementById('ft-motivo').value=t.motivo||'';
+  document.getElementById('btn-del-troca').style.display='block';
+  document.getElementById('modal-troca').classList.add('open');
+}
+function saveTroca(){
+  const sd=curStore();
+  const t={id:editTrocaId||Date.now(),
+    produto:document.getElementById('ft-produto').value.trim(),
+    qty:parseInt(document.getElementById('ft-qty').value)||0,
+    motivo:document.getElementById('ft-motivo').value.trim()};
+  if(editTrocaId){ const i=sd.trocas.findIndex(x=>x.id===editTrocaId); if(i>=0) sd.trocas[i]=t; }
+  else sd.trocas.push(t);
+  save(); render(); closeModal('modal-troca');
+}
+function deleteTroca(){
+  if(!confirm('Remover esta troca?')) return;
+  const sd=curStore();
+  sd.trocas=sd.trocas.filter(x=>x.id!==editTrocaId);
+  save(); render(); closeModal('modal-troca');
+}
+
+// ── Obs ──
+function openObsModal(){
+  const sd=curStore();
+  document.getElementById('f-enc').value=sd.encName||'';
+  document.getElementById('f-obs').value=sd.obs||'';
+  document.getElementById('modal-obs').classList.add('open');
+}
+function saveObs(){
+  const sd=curStore();
+  sd.encName=document.getElementById('f-enc').value.trim();
+  sd.obs=document.getElementById('f-obs').value.trim();
+  save(); render(); closeModal('modal-obs');
+}
+
+// ── Modals ──
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function closeBg(e,id){ if(e.target===document.getElementById(id)) closeModal(id); }
+
+// ── WhatsApp ──
+function setWaScope(scope){
+  waScope=scope;
+  ['this','all','pedidos'].forEach(s=>
+    document.getElementById('wa-'+s).classList.toggle('active',s===scope)
+  );
+  document.getElementById('wa-preview').textContent=buildWaText(scope);
+}
+
+function buildStoreBlock(store, sd, scope){
+  const now=new Date();
+  const dd=String(now.getDate()).padStart(2,'0');
+  const mm2=String(now.getMonth()+1).padStart(2,'0');
+  const yyyy=now.getFullYear();
+
+  let txt=`🏪 *${store.code} — ${store.name}*\n`;
+  txt+=`📍 ${store.addr}\n`;
+  if(sd.encName) txt+=`👤 ${sd.encName}\n`;
+  txt+=`━━━━━━━━━━━━━\n`;
+
+  let hasSomething=false;
+  SKUS.forEach(k=>{
+    const p=sd.products[k.id];
+    if(scope==='pedidos' && p.pedido===0 && !p.inativo) return; // skip no-order when pedidos view
+    if(p.inativo){
+      if(scope!=='pedidos'){
+        txt+=`${k.icon} ${k.name}\n   ❌ Não trabalha\n`;
+        hasSomething=true;
+      }
+      return;
+    }
+    const days=daysLeft(p.date);
+    const st=getValSt(p.date,false);
+    const icon=st==='expired'?'🔴':st==='warn'?'🟡':'🟢';
+    txt+=`${k.icon} *${k.name}*\n`;
+    txt+=`   ${icon} Val: ${fmtDate(p.date)}${days!==null&&days<=60?' ('+days+'d)':''}\n`;
+    txt+=`   📦 Estoque: *${p.estoque}*\n`;
+    txt+=`   🛒 Pedido: *${p.pedido}*${p.pedido>0?' ✅':''}\n`;
+    hasSomething=true;
+  });
+
+  if(scope==='pedidos'&&!hasSomething) return ''; // skip store if no pedidos
+
+  // trocas
+  const trocasAtivas=(sd.trocas||[]).filter(t=>t.produto);
+  if(trocasAtivas.length){
+    txt+=`🔄 *Trocas:*\n`;
+    trocasAtivas.forEach((t,i)=>{ txt+=`   ${i+1}. ${t.produto} — Qtd ${t.qty||'—'}${t.motivo?' ('+t.motivo+')':''}\n`; });
+  }
+  if(sd.obs) txt+=`📝 ${sd.obs}\n`;
+
+  return txt;
+}
+
+function buildWaText(scope){
+  const now=new Date();
+  const dd=String(now.getDate()).padStart(2,'0');
+  const mm2=String(now.getMonth()+1).padStart(2,'0');
+  const yyyy=now.getFullYear();
+
+  let txt=`🧄 *CONTROLE DE ALHO — KELECK*\n`;
+  txt+=`📅 ${dd}/${mm2}/${yyyy}\n`;
+  txt+=`━━━━━━━━━━━━━━━━━━━━\n\n`;
+
+  if(scope==='this'){
+    const store=STORES.find(s=>s.id===currentStoreId);
+    const sd=curStore();
+    txt+=buildStoreBlock(store,sd,scope);
+  } else {
+    STORES.forEach(store=>{
+      const sd=data[store.id];
+      const block=buildStoreBlock(store,sd,scope);
+      if(block){
+        txt+=block;
+        txt+='\n';
+      }
+    });
+  }
+
+  txt+=`━━━━━━━━━━━━━━━━━━━━\n`;
+  txt+=`_Salgadinho Keleck · Controle de Alho_`;
+  return txt;
+}
+
+function openWaModal(){
+  waScope='this';
+  ['this','all','pedidos'].forEach(s=>
+    document.getElementById('wa-'+s).classList.toggle('active',s==='this')
+  );
+  document.getElementById('wa-preview').textContent=buildWaText('this');
+  document.getElementById('wa-btn-label').textContent='Copiar e compartilhar';
+  document.getElementById('modal-wa').classList.add('open');
+}
+function shareWa(){
+  const txt=buildWaText(waScope);
+  const label=document.getElementById('wa-btn-label');
+  if(navigator.share){ navigator.share({text:txt}).catch(()=>{}); return; }
+  navigator.clipboard.writeText(txt).then(()=>{
+    label.textContent='✓ Copiado!';
+    setTimeout(()=>{ label.textContent='Copiar e compartilhar'; },2500);
+  }).catch(()=>alert('Selecione o texto manualmente.'));
+}
+
+// ── Boot ──
+load();
+initStoreSelect();
+initSkuSelect();
+render();
+</script>
+</body>
+</html>
